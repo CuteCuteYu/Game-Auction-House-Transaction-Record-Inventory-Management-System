@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalStorage Test</title>
+</head>
+<body>
+    <h1>LocalStorage Test</h1>
+    
+    <div>
+        <h2>Login Test</h2>
+        <input type="email" id="email" placeholder="Email" value="test@example.com">
+        <input type="password" id="password" placeholder="Password" value="password123">
+        <button onclick="testLogin()">Test Login</button>
+    </div>
+    
+    <div>
+        <h2>LocalStorage Content</h2>
+        <button onclick="showLocalStorage()">Show LocalStorage</button>
+        <pre id="localStorageContent"></pre>
+    </div>
+    
+    <div>
+        <h2>Direct LocalStorage Test</h2>
+        <input type="text" id="testUsername" placeholder="Test Username" value="admin">
+        <button onclick="setLocalStorage()">Set Username</button>
+        <button onclick="clearLocalStorage()">Clear LocalStorage</button>
+    </div>
+
+    <script>
+        function testLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            fetch('http://localhost:3000/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email, password }),
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Login failed');
+            })
+            .then(data => {
+                console.log('Login response:', data);
+                alert('Login successful! Check console for response details.');
+                
+                // Try to store username
+                if (data.user && data.user.username) {
+                    localStorage.setItem('username', data.user.username);
+                    alert(`Username stored: ${data.user.username}`);
+                } else {
+                    alert('No username found in response');
+                }
+                
+                showLocalStorage();
+            })
+            .catch(error => {
+                alert('Login failed: ' + error.message);
+            });
+        }
+        
+        function showLocalStorage() {
+            const content = document.getElementById('localStorageContent');
+            let output = '';
+            
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                output += `${key}: ${localStorage.getItem(key)}\n`;
+            }
+            
+            content.textContent = output || 'LocalStorage is empty';
+        }
+        
+        function setLocalStorage() {
+            const username = document.getElementById('testUsername').value;
+            localStorage.setItem('username', username);
+            alert(`Username set: ${username}`);
+            showLocalStorage();
+        }
+        
+        function clearLocalStorage() {
+            localStorage.clear();
+            alert('LocalStorage cleared');
+            showLocalStorage();
+        }
+        
+        // Show initial localStorage content
+        window.onload = showLocalStorage;
+    </script>
+</body>
+</html>
